@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel I — Fórmulas, funciones y referencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16212B; --ink2:#1F2E27; --paper:#EDF0F2; --white:#fff;
+  --xl:#1D6F42; --xl-l:#E6F2EA; --gold:#9A7400; --gold-l:#FAF3E2;
+  --green:#2E7D5B; --green-l:#E8F2ED; --red:#A33A25; --red-l:#F7E9E5;
+  --blue:#2B579A; --blue-l:#E8EEF7;
+  --steel:#5A6672; --line:#C9D2D9; --grey:#F2F4F6;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-t="light"]){
+    --ink:#E6EAEF; --ink2:#C9D2DA; --paper:#131922; --white:#1A222C;
+    --xl:#6CC495; --xl-l:#16271F; --gold:#D9AE4A; --gold-l:#2A2415;
+    --green:#6FC39A; --green-l:#16271F; --red:#E08B76; --red-l:#2B1A16;
+    --blue:#7FA9DF; --blue-l:#1E2A3A;
+    --steel:#9AA6B2; --line:#2E3A47; --grey:#1C242E;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+header.hero{background:#1F2E27;color:#EDF0F2;padding:40px 0 34px}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) header.hero{background:#0E1712}}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#D9AE4A;margin-bottom:14px}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(32px,6vw,58px);line-height:1;text-transform:uppercase;color:#fff}
+header.hero p{margin-top:14px;max-width:64ch;font-size:16.5px;color:#B9C8BF}
+
+.prog{margin-top:26px;background:rgba(255,255,255,.09);border-radius:4px;padding:14px 16px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:#C3CDD6;margin-bottom:9px;flex-wrap:wrap;gap:8px}
+.prog-top b{font-family:'Barlow Condensed',sans-serif;font-size:21px;color:#fff;font-weight:600}
+.bar{height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#D9AE4A;border-radius:4px;transition:width .4s ease}
+.prog button{font-family:inherit;font-size:12px;background:none;border:1px solid rgba(255,255,255,.3);color:#C3CDD6;padding:4px 10px;border-radius:3px;cursor:pointer}
+.prog button:hover{background:rgba(255,255,255,.1);color:#fff}
+
+nav{position:sticky;top:0;z-index:50;background:#16212B;border-bottom:1px solid rgba(255,255,255,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) nav{background:#0E151D}}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#8593A0;text-decoration:none;padding:12px 13px;white-space:nowrap;border-bottom:2px solid transparent;transition:.15s}
+nav a:hover,nav a:focus-visible{color:#D9AE4A;border-bottom-color:#D9AE4A}
+
+section{padding:48px 0}
+section:nth-of-type(even){background:var(--white)}
+h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(26px,4.4vw,40px);line-height:1.05;text-transform:uppercase;margin-bottom:12px}
+h3{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:23px;text-transform:uppercase;margin:26px 0 9px}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--xl);font-weight:500;display:block;margin-bottom:9px}
+p{margin-bottom:14px;font-size:16.5px}
+.lead{color:var(--steel);font-size:17px;margin-bottom:26px;max-width:70ch}
+ul.b{margin:0 0 16px 20px;font-size:16.5px}ul.b li{margin-bottom:8px}
+code{font-family:'IBM Plex Mono',monospace;font-size:13.5px;background:var(--grey);border:1px solid var(--line);padding:1px 5px;border-radius:3px;white-space:nowrap}
+.ruta{font-family:'IBM Plex Mono',monospace;font-size:13.5px;color:var(--xl);background:var(--xl-l);padding:2px 8px;border-radius:3px;display:inline-block;font-weight:500}
+kbd{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--ink);color:var(--paper);padding:2px 6px;border-radius:3px;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) kbd{background:#3A4958;color:#fff}}
+a.lnk{color:var(--xl);font-weight:600}
+
+.op{border:1px solid var(--line);border-radius:6px;background:var(--white);margin-bottom:11px;overflow:hidden}
+section:nth-of-type(even) .op{background:var(--paper)}
+.op-h{width:100%;border:0;background:none;font-family:inherit;cursor:pointer;display:grid;grid-template-columns:auto 44px 1fr auto;align-items:center;gap:13px;padding:15px 16px;text-align:left;transition:background .16s;color:inherit}
+.op-h:hover{background:var(--xl-l)}
+.op-h:focus-visible{outline:2px solid var(--xl);outline-offset:-2px}
+.chk{width:22px;height:22px;border:2px solid var(--line);border-radius:4px;display:grid;place-items:center;font-size:13px;color:transparent;transition:.18s;flex-shrink:0}
+.op.done .chk{background:var(--green);border-color:var(--green);color:#fff}
+.op-n{font-family:'IBM Plex Mono',monospace;font-size:12px;background:#16212B;color:#D9AE4A;border-radius:3px;padding:5px 0;text-align:center;font-weight:500}
+.op.done .op-n{background:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .op-n{background:#3A4958}}
+.op-t{font-family:'Barlow Condensed',sans-serif;font-size:21px;font-weight:600;text-transform:uppercase;line-height:1.15}
+.chev{color:var(--steel);font-size:13px;transition:transform .25s}
+.op.open .chev{transform:rotate(180deg)}
+.op-b{max-height:0;overflow:hidden;transition:max-height .45s ease}
+.op.open .op-b{max-height:6000px;border-top:1px solid var(--line)}
+.op-b .in{padding:18px 20px 22px}
+.op-b p{font-size:15.5px}
+.op-b ol{margin:4px 0 14px 20px;font-size:15.5px}
+.op-b ol li{margin-bottom:9px}
+
+.win{border:2px solid var(--line);border-radius:5px;overflow:hidden;margin:16px 0}
+.win-bar{background:var(--grey);border-bottom:1px solid var(--line);padding:8px 14px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.win-bar span{color:var(--steel);font-weight:400}
+.win pre{background:var(--white);margin:0;padding:16px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.5;overflow-x:auto;color:var(--ink)}
+section:nth-of-type(even) .win pre{background:var(--paper)}
+.doc{background:var(--grey);border-radius:5px;margin:16px 0}
+.doc .lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--xl);padding:12px 18px 0;font-weight:500}
+.doc pre{margin:0;padding:10px 18px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.5;overflow-x:auto;color:var(--ink)}
+
+.box{border-left:4px solid var(--xl);background:var(--xl-l);padding:14px 17px;margin:16px 0;font-size:15.5px;border-radius:0 4px 4px 0}
+.box b.t{display:block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--xl);margin-bottom:6px}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+.box ul{margin:8px 0 0 18px}.box li{margin-bottom:6px}
+.warn{border-left-color:var(--red);background:var(--red-l)}.warn b.t{color:var(--red)}
+.tip{border-left-color:var(--gold);background:var(--gold-l)}.tip b.t{color:var(--gold)}
+.ok{border-left-color:var(--blue);background:var(--blue-l)}.ok b.t{color:var(--blue)}
+
+table.t{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+table.t th,table.t td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel);font-weight:500}
+table.t tbody tr:nth-child(odd) td{background:var(--grey)}
+
+.mod{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#16212B;color:#fff;padding:16px 20px;border-radius:6px;margin-bottom:20px}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .mod{background:#0E151D}}
+.mod .num{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:700;color:#D9AE4A;line-height:1}
+.mod h2{color:#fff;margin:0;font-size:28px}
+.mod p{margin:3px 0 0;font-size:14.5px;color:#B9C4CD}
+
+.tp{background:#16212B;color:#EDF0F2;border-radius:6px;padding:24px 26px;margin:20px 0}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .tp{background:#0E151D}}
+.tp h3{color:#fff;margin-top:0}
+.tp p{color:#B9C4CD;font-size:15.5px}
+.tp .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);margin-top:18px}
+.tp .grid div{background:#16212B;padding:14px 16px}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .tp .grid div{background:#0E151D}}
+.tp dt{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.13em;color:#D9AE4A;margin-bottom:4px}
+.tp dd{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600;color:#fff;line-height:1.2}
+
+.cl{display:grid;gap:9px;margin-top:18px}
+.cl label{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;background:var(--white);border:1px solid var(--line);border-radius:5px;padding:13px 15px;cursor:pointer;font-size:15.5px;transition:.16s}
+section:nth-of-type(even) .cl label{background:var(--paper)}
+.cl label:hover{border-color:var(--xl)}
+.cl input{margin-top:4px;width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+.cl input:checked + span{color:var(--steel);text-decoration:line-through}
+
+/* ═══ LABORATORIO ═══ */
+.lab{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sc-tabs{display:flex;flex-wrap:wrap;gap:0;background:#16212B}
+@media (prefers-color-scheme:dark){:root:not([data-t="light"]) .sc-tabs{background:#0E151D}}
+.sc-tabs button{flex:1 1 180px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:none;border:0;border-bottom:3px solid transparent;color:#8F9CA8;padding:13px 12px;cursor:pointer;text-align:left}
+.sc-tabs button b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:19px;letter-spacing:0;color:#fff;text-transform:none;font-weight:600}
+.sc-tabs button[aria-selected="true"]{border-bottom-color:#D9AE4A;background:rgba(255,255,255,.06)}
+.sc-tabs button:focus-visible{outline:2px solid #D9AE4A;outline-offset:-2px}
+.lab-in{padding:18px 18px 20px}
+.consigna{font-size:15.5px;margin-bottom:14px}
+.consigna ol{margin:6px 0 0 20px}.consigna li{margin-bottom:6px}
+.fbar{display:grid;grid-template-columns:62px 30px 1fr auto;border:1px solid var(--line);border-radius:4px 4px 0 0;background:var(--white);align-items:stretch}
+.fbar .nb{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500;display:grid;place-items:center;border-right:1px solid var(--line)}
+.fbar .fx{font-family:'IBM Plex Mono',monospace;font-style:italic;color:var(--steel);display:grid;place-items:center;border-right:1px solid var(--line);font-size:14px}
+.fbar input{font-family:'IBM Plex Mono',monospace;font-size:15px;border:0;padding:9px 10px;background:transparent;color:var(--ink);min-width:0;width:100%}
+.fbar input:focus{outline:2px solid var(--xl);outline-offset:-2px}
+.fbar .dol{font-family:'IBM Plex Mono',monospace;font-size:12.5px;border:0;border-left:1px solid var(--line);background:var(--grey);color:var(--ink);padding:0 12px;cursor:pointer}
+.fbar .dol:hover{background:var(--xl-l)}
+.sheet-wrap{overflow-x:auto;border:1px solid var(--line);border-top:0;background:var(--white)}
+table.sheet{border-collapse:collapse;width:100%;min-width:600px;table-layout:fixed;font-size:14px}
+table.sheet th{background:var(--grey);color:var(--steel);font-weight:500;font-family:'IBM Plex Mono',monospace;font-size:12px;text-align:center;border:1px solid var(--line);padding:3px 0;height:24px}
+table.sheet th.cn{width:38px}
+table.sheet td{border:1px solid var(--line);height:32px;padding:0 7px;white-space:nowrap;overflow:hidden;cursor:cell;background:var(--white);position:relative}
+table.sheet td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.sheet td.txt{text-align:left}
+table.sheet td.err{text-align:center;color:var(--red);font-weight:600}
+table.sheet td.hd{font-weight:600;background:var(--grey)}
+table.sheet td.dato{color:var(--ink)}
+table.sheet td.fml{background:var(--xl-l)}
+table.sheet.showf td{font-family:'IBM Plex Mono',monospace;font-size:12.5px;text-align:left}
+table.sheet td.sel{outline:2.5px solid var(--xl);outline-offset:-2px;z-index:2}
+table.sheet td.r0{box-shadow:inset 0 0 0 2px #2F6FD0}
+table.sheet td.r1{box-shadow:inset 0 0 0 2px #C0392B}
+table.sheet td.r2{box-shadow:inset 0 0 0 2px #8E44AD}
+table.sheet td.r3{box-shadow:inset 0 0 0 2px #D68910}
+table.sheet td.rng{box-shadow:inset 0 0 0 2px #2F6FD0;background:rgba(47,111,208,.07)}
+.lab-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lab-btns button{font-family:inherit;font-size:14px;font-weight:500;background:var(--white);border:1px solid var(--line);color:var(--ink);padding:8px 13px;border-radius:4px;cursor:pointer}
+.lab-btns button:hover{border-color:var(--xl);background:var(--xl-l)}
+.lab-btns button.on{background:var(--xl);border-color:var(--xl);color:#fff}
+.lab-btns button:focus-visible{outline:2px solid var(--xl);outline-offset:2px}
+.estado{margin-top:12px;font-size:15px;padding:11px 14px;border-radius:4px;background:var(--grey);border-left:4px solid var(--line);min-height:44px}
+.estado.bien{background:var(--green-l);border-left-color:var(--green)}
+.estado.mal{background:var(--red-l);border-left-color:var(--red)}
+.estado.info{background:var(--gold-l);border-left-color:var(--gold)}
+
+footer{background:#0E171F;color:#65727D;padding:24px 0;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media (max-width:640px){
+  .op-h{grid-template-columns:auto 38px 1fr auto;gap:10px;padding:13px 12px}
+  .op-t{font-size:18px}
+  .op-b .in{padding:15px 14px 18px}
+  .mod{grid-template-columns:1fr;gap:6px}
+  .win pre,.doc pre{font-size:11px}
+  table.t{table-layout:fixed}
+  table.t th,table.t td{padding:8px 7px;font-size:13.5px;overflow-wrap:anywhere}
+  .wrap{padding:0 16px}
+  .lab-in{padding:14px 12px 16px}
+}
+@media print{
+  nav,.prog,.chev,.chk,.lab-btns,#lab{display:none}
+  .op-b{max-height:none!important}
+  .op{break-inside:avoid}
+  body{background:#fff}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Informática · Tecnicatura Superior en Logística · UTN-FRT · Unidad 5 · Clase 9</div>
+    <h1>Excel I — fórmulas, funciones y referencias</h1>
+    <p>Doce operaciones en cuatro módulos, y un laboratorio de planilla donde podés escribir fórmulas, copiarlas y ver qué pasa sin miedo a romper nada. Hacelas en orden, marcá cada una al terminarla y al final vas a tener todo lo que pide el trabajo práctico.</p>
+    <div class="prog">
+      <div class="prog-top">
+        <span>Progreso: <b><span id="hechas">0</span> de 12</b> operaciones</span>
+        <button id="reset" type="button">Reiniciar progreso</button>
+      </div>
+      <div class="bar"><i id="barra"></i></div>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#inicio">Antes de empezar</a>
+  <a href="#m1">1 · La planilla</a>
+  <a href="#m2">2 · Fórmulas</a>
+  <a href="#m3">3 · Funciones</a>
+  <a href="#m4">4 · Referencias</a>
+  <a href="#lab">Laboratorio</a>
+  <a href="#otros">Sheets e IA</a>
+  <a href="#tp">Trabajo práctico</a>
+  <a href="#check">Antes de entregar</a>
+</div></nav>
+
+<section id="inicio">
+  <div class="wrap">
+    <span class="tag">Antes de empezar</span>
+    <h2>De Word a Excel: qué cambia</h2>
+    <p class="lead">En Word escribías documentos. En Excel vas a construir <b>modelos que calculan</b>: cambiás un dato y todo lo que depende de él se recalcula solo. Esa es la idea que ordena toda la unidad.</p>
+
+    <div class="box ok">
+      <b class="t">Esto cierra algo de la clase anterior</b>
+      <p>En Word sumaste una columna con <code>=SUM(ABOVE)</code> y viste que <b>no se actualizaba sola</b>: había que apretar F9. En Excel pasa lo contrario: <b>toda fórmula se recalcula en el momento</b> en que cambia cualquier dato que use. Por eso los listados con números que cambian se hacen acá.</p>
+    </div>
+
+    <ul class="b">
+      <li><b>Cada operación se abre haciendo clic en su título.</b> Marcá el casillero cuando la termines: el progreso se guarda en este navegador.</li>
+      <li><b>Abrí Excel en paralelo</b> y hacé cada paso mientras leés. En Excel, más que en Word, se aprende haciendo.</li>
+      <li><b>Usá el <a class="lnk" href="#lab">laboratorio</a></b> cuando una operación te lo indique. Es una planilla simulada dentro de esta página: sirve para probar las referencias, que es lo más difícil de la clase.</li>
+    </ul>
+
+    <div class="box tip">
+      <b class="t">Si no tenés Excel</b>
+      <p>Sirven <b>Google Sheets</b>, <b>LibreOffice Calc</b> o <b>Excel en línea</b>, los tres gratuitos. Las fórmulas son prácticamente las mismas. Las diferencias que te pueden aparecer están resumidas en la sección <a class="lnk" href="#otros">Sheets e IA</a>, antes del trabajo práctico.</p>
+    </div>
+
+    <div class="box warn">
+      <b class="t">Lo primero que hay que saber en Argentina: coma decimal y punto y coma</b>
+      <p>Con la configuración regional de Argentina, Excel usa la <b>coma</b> para los decimales (<code>2,50</code>) y el <b>punto y coma</b> para separar los datos dentro de una función: <code>=SUMA(B2;B5)</code>. Si copiás una fórmula de internet o te la da una IA escrita con comas, va a dar error. No está roto: hay que cambiar las comas por punto y coma.</p>
+    </div>
+
+    <h3>Lo que vas a poder hacer al terminar</h3>
+    <table class="t">
+      <thead><tr><th>Módulo</th><th>Operaciones</th><th>Para qué sirve en el trabajo</th></tr></thead>
+      <tbody>
+        <tr><td><b>1 · La planilla</b></td><td>1 a 3</td><td>Cargar un listado de stock sin que Excel confunda números con texto</td></tr>
+        <tr><td><b>2 · Fórmulas</b></td><td>4 a 6</td><td>Calcular subtotales y copiarlos a cien filas de una vez</td></tr>
+        <tr><td><b>3 · Funciones</b></td><td>7 a 9</td><td>Totales, promedios, máximos y conteos de un inventario</td></tr>
+        <tr><td><b>4 · Referencias</b></td><td>10 a 12</td><td>Aplicar un IVA o una tarifa desde una sola celda, y armar tablas de costos de flete</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ MÓDULO 1 ══════════ -->
+<section id="m1">
+  <div class="wrap">
+    <div class="mod"><div class="num">1</div><div><h2>La planilla</h2><p>Dónde está cada cosa, qué tipo de dato es y cómo se muestra</p></div></div>
+
+    <div class="op" data-op="1">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">01</span><span class="op-t">Conocer la ventana de Excel</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Un archivo de Excel se llama <b>libro</b>. Cada libro tiene una o más <b>hojas</b>, que son las pestañas de abajo. Y cada hoja es una cuadrícula de <b>columnas</b>, que se nombran con letras, y <b>filas</b>, que se numeran.</p>
+        <p>El cruce de una columna y una fila es una <b>celda</b>, y su nombre es la letra seguida del número: la celda de la columna D y la fila 3 es <b>D3</b>. Ese nombre se llama <b>dirección</b> o <b>referencia</b>, y es lo más importante de la clase: las fórmulas trabajan con direcciones, no con números.</p>
+        <div class="win">
+          <div class="win-bar">Excel — Libro1 <span>— ☐ ✕</span></div>
+<pre> Archivo  Inicio  Insertar  Disposición  Fórmulas  Datos  Revisar  Vista
+ ┌──────────────────────────────────────────────────────────────────┐
+ │        cinta de opciones: cambia según la pestaña elegida        │
+ └──────────────────────────────────────────────────────────────────┘
+ ┌──────┐    ┌────────────────────────────────────────────────┐
+ │  D3  │ fx │ =B3*C3                                         │
+ └──┬───┘    └──────┬─────────────────────────────────────────┘
+    ▲               ▲
+ cuadro de       barra de fórmulas:
+ nombres:        lo que HAY en la celda
+ dónde estoy
+
+        A            B           C            D
+   ┌───────────┬───────────┬───────────┬─────────────┐
+ 1 │ Producto  │ Cantidad  │ Costo u.  │ Subtotal    │
+ 2 │ Tornillo  │       480 │     85,00 │   40.800,00 │
+ 3 │ Arandela  │     1.200 │     12,00 │┃  14.400,00┃│ ← celda activa
+ 4 │           │           │           │             │
+   └───────────┴───────────┴───────────┴─────────────┘
+  ◀ ▶   Hoja1 │ Hoja2 │ ⊕              ← hojas del libro</pre>
+        </div>
+        <ol>
+          <li>Abrir Excel y crear un <b>Libro en blanco</b>.</li>
+          <li>Hacer clic en cualquier celda y mirar el <b>cuadro de nombres</b>, arriba a la izquierda: dice en qué celda estás.</li>
+          <li>Escribir algo y apretar <kbd>Enter</kbd>. Volver a la celda y mirar la <b>barra de fórmulas</b>: muestra el contenido real.</li>
+          <li>Hacer clic en una celda y, sin soltar, arrastrar hasta otra. Lo que queda marcado es un <b>rango</b>, y el cuadro de nombres muestra su tamaño mientras arrastrás.</li>
+          <li>Hacer doble clic en la pestaña <b>Hoja1</b>, escribir <code>Inventario</code> y apretar <kbd>Enter</kbd>. Las hojas se renombran así.</li>
+        </ol>
+        <div class="box">
+          <b class="t">Cómo se escribe un rango</b>
+          <p>Con <b>dos puntos</b> entre la primera y la última celda: <code>B2:B6</code> se lee «de B2 hasta B6», y <code>A1:D5</code> es el rectángulo que va de A1 a D5. El punto y coma, en cambio, separa celdas sueltas: <code>B2;B6</code> son solo esas dos.</p>
+        </div>
+        <h3>Para qué sirve cada pestaña</h3>
+        <table class="t">
+          <thead><tr><th>Pestaña</th><th>Qué tiene</th><th>Cuándo la usamos</th></tr></thead>
+          <tbody>
+            <tr><td><b>Inicio</b></td><td>Fuente, alineación, formato de número, copiar y pegar, Autosuma</td><td>Siempre. Es la de uso diario</td></tr>
+            <tr><td><b>Insertar</b></td><td>Gráficos, tablas, imágenes</td><td>Clase 11, gráficos</td></tr>
+            <tr><td><b>Disposición de página</b></td><td>Márgenes, orientación, área de impresión</td><td>Al imprimir una planilla</td></tr>
+            <tr><td><b>Fórmulas</b></td><td>Biblioteca de funciones, <b>Mostrar fórmulas</b>, auditoría</td><td>Hoy y la clase que viene</td></tr>
+            <tr><td><b>Datos</b></td><td>Ordenar, filtrar, validar lo que se carga</td><td>Clase 10</td></tr>
+            <tr><td><b>Revisar</b></td><td>Ortografía, comentarios, <b>proteger hoja</b></td><td>Clase 10, protección de celdas</td></tr>
+            <tr><td><b>Vista</b></td><td>Zoom, inmovilizar paneles, macros</td><td>Clase 12, macros</td></tr>
+          </tbody>
+        </table>
+        <div class="box ok">
+          <b class="t">La regla que vale para toda la unidad</b>
+          <p>Lo que <b>se ve</b> en la celda y lo que <b>hay</b> en la celda pueden ser distintos. En la celda D3 del dibujo se ve <code>14.400,00</code>, pero lo que hay es la fórmula <code>=B3*C3</code>. Cuando algo no cierra, la verdad está en la <b>barra de fórmulas</b>.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="2">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">02</span><span class="op-t">Cargar datos y reconocer su tipo</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Excel distingue tres tipos de dato, y lo decide solo en el momento en que apretás Enter: <b>texto</b>, <b>número</b> y <b>fecha</b>. Si se equivoca, la celda parece estar bien pero después no se puede calcular con ella.</p>
+        <ol>
+          <li>Cargar estos datos a partir de la celda A1, una celda por dato. Con <kbd>Tab</kbd> pasás a la celda de la derecha; con <kbd>Enter</kbd>, a la de abajo.</li>
+        </ol>
+        <div class="doc"><div class="lbl">Datos para cargar</div>
+<pre>        A                  B          C            D
+   1   Producto           Cantidad   Costo u.     Ingreso
+   2   Tornillo hex.           480        85     12/11/2026
+   3   Arandela plana        1.200        12     12/11/2026
+   4   Bulón M8                350       340     14/11/2026
+   5   Tuerca M8               350        95     14/11/2026
+   6   Precinto 20 cm          500        30     18/11/2026</pre>
+        </div>
+        <ol start="2">
+          <li>Si un texto no entra en la columna, hacer <b>doble clic en el borde derecho</b> del encabezado de la columna (entre la A y la B, arriba de todo). La columna se ensancha justo lo necesario.</li>
+          <li>Para corregir una celda sin borrarla: hacer clic y apretar <kbd>F2</kbd>, o doble clic encima. Si escribís directamente, reemplazás todo el contenido.</li>
+        </ol>
+        <h3>El diagnóstico de un vistazo</h3>
+        <p>Sin que le des ningún formato, Excel alinea <b>los textos a la izquierda</b> y <b>los números y las fechas a la derecha</b>. Esa alineación automática te dice qué entendió Excel.</p>
+        <div class="doc"><div class="lbl">Cómo se ve cuando algo se cargó mal</div>
+<pre>   │ Cantidad │
+   │      480 │  ← número: a la derecha. Bien
+   │ 1200 u   │  ← texto: a la izquierda. No se puede sumar
+   │      350 │
+   │ 500      │  ← texto: un espacio antes del número
+   │◤     350 │  ← triángulo verde: número guardado como texto</pre>
+        </div>
+        <div class="box warn">
+          <b class="t">Los tres errores de carga más comunes</b>
+          <ul>
+            <li><b>Escribir la unidad junto al número</b>: <code>1200 u</code>, <code>35 kg</code>, <code>$ 85</code> a mano. Excel lo toma como texto. La unidad va en el encabezado de la columna: <code>Peso (kg)</code>.</li>
+            <li><b>Usar el punto como decimal</b>: <code>2.5</code> en lugar de <code>2,5</code>. Según la versión, Excel lo convierte en texto o en una fecha.</li>
+            <li><b>Pegar datos de una página web o de un PDF</b>: suelen traer espacios invisibles. Si quedan a la izquierda, son texto.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <b class="t">Las fechas son números</b>
+          <p>Excel guarda cada fecha como la cantidad de días transcurridos desde el 1/1/1900. Por eso se pueden restar: si en una celda está la fecha del pedido y en otra la de entrega, <code>=D3-C3</code> da los <b>días de demora</b>. En logística es una de las cuentas más usadas.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="3">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">03</span><span class="op-t">Dar formato de número</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>El formato de número decide <b>cómo se muestra</b> un valor: con signo pesos, con dos decimales, como porcentaje. <b>No cambia el valor</b> que está guardado, y eso es lo que hay que entender de esta operación.</p>
+        <ol>
+          <li>Seleccionar la columna de costos (C2:C6).</li>
+          <li>En <span class="ruta">Inicio › Número</span>, desplegar la lista que dice <b>General</b> y elegir <b>Moneda</b>. Los números pasan a mostrarse como <code>$ 85,00</code>.</li>
+          <li>Con los botones <b>Aumentar decimales</b> y <b>Disminuir decimales</b>, del mismo grupo, se ajusta cuántos decimales se ven.</li>
+          <li>En una celda vacía escribir <code>0,21</code> y aplicarle <b>Porcentaje</b> (el botón <b>%</b>). Se muestra <code>21%</code>.</li>
+          <li>Si aparece <code>#####</code> en una celda: no es un error. El número no entra en el ancho de la columna. Ensancharla con doble clic en el borde del encabezado.</li>
+        </ol>
+        <div class="win">
+          <div class="win-bar">Excel — Inicio › grupo Número <span>— ☐ ✕</span></div>
+<pre> ┌──────────────── Número ─────────────────┐
+ │                                          │
+ │  ┌─────────────────────┐                 │
+ │  │ General           ▼ │ ← Moneda, Fecha, │
+ │  └─────────────────────┘   Porcentaje... │
+ │                                          │
+ │   $ ▼    %    000    ←,0   ,00→          │
+ │   ▲      ▲     ▲      ▲      ▲           │
+ │ moneda  porc. miles  +dec.  −dec.        │
+ └──────────────────────────────────────────┘</pre>
+        </div>
+        <div class="box warn">
+          <b class="t">Lo que se ve no es lo que se calcula</b>
+          <p>Si una celda tiene <code>2,456</code> y le sacás un decimal, se va a ver <code>2,46</code>, pero <b>Excel sigue calculando con 2,456</b>. Por eso a veces una suma «no da» con los números que se ven: los decimales ocultos siguen ahí. Para redondear de verdad hay una función, <code>REDONDEAR</code>, que vemos la clase que viene.</p>
+        </div>
+        <div class="box">
+          <b class="t">El porcentaje es un número entre 0 y 1</b>
+          <p>21% es <code>0,21</code>. Si escribís <code>21</code> y después le aplicás Porcentaje, Excel muestra <code>2100%</code>. Escribí el porcentaje directamente con el signo, <code>21%</code>, o en decimal, <code>0,21</code>.</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ MÓDULO 2 ══════════ -->
+<section id="m2">
+  <div class="wrap">
+    <div class="mod"><div class="num">2</div><div><h2>Fórmulas</h2><p>Calcular con direcciones, copiar y entender los errores</p></div></div>
+
+    <div class="op" data-op="4">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">04</span><span class="op-t">Escribir la primera fórmula</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Una fórmula es una cuenta que Excel hace por vos. Siempre <b>empieza con el signo igual</b>: sin el <code>=</code>, Excel toma lo que escribiste como texto.</p>
+        <ol>
+          <li>En la planilla de la operación 2, escribir <code>Subtotal</code> en E1.</li>
+          <li>Hacer clic en E2 y escribir <code>=</code>.</li>
+          <li><b>Hacer clic en la celda B2</b> en lugar de escribirla. Excel la agrega a la fórmula y la marca con un borde de color.</li>
+          <li>Escribir <code>*</code> (el asterisco es la multiplicación).</li>
+          <li>Hacer clic en C2. La fórmula queda <code>=B2*C2</code>.</li>
+          <li>Apretar <kbd>Enter</kbd>. En la celda aparece <code>40800</code>; en la barra de fórmulas sigue estando <code>=B2*C2</code>.</li>
+          <li>Ahora <b>cambiar la cantidad de B2</b> por 500. El subtotal pasa a 42.500 solo.</li>
+        </ol>
+        <div class="box ok">
+          <b class="t">Direcciones, no números</b>
+          <p>Se podría escribir <code>=480*85</code> y el resultado sería el mismo. Pero cuando cambie la cantidad, esa fórmula va a seguir diciendo 40.800. La fórmula <code>=B2*C2</code> dice otra cosa: «multiplicá lo que haya en B2 por lo que haya en C2», y por eso sigue siendo correcta cuando los datos cambian.</p>
+          <p><b>Regla para todo el curso: dentro de una fórmula van direcciones, no números escritos a mano.</b></p>
+        </div>
+        <h3>Los operadores y su orden</h3>
+        <table class="t">
+          <thead><tr><th>Operador</th><th>Qué hace</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><code>+</code> <code>-</code></td><td>Suma y resta</td><td><code>=D2-C2</code> · días entre dos fechas</td></tr>
+            <tr><td><code>*</code> <code>/</code></td><td>Multiplicación y división</td><td><code>=B2/C2</code> · bultos por pallet</td></tr>
+            <tr><td><code>^</code></td><td>Potencia</td><td><code>=A2^3</code> · volumen de un cubo</td></tr>
+            <tr><td><code>( )</code></td><td>Cambian el orden</td><td><code>=(B2+B3)*C2</code></td></tr>
+          </tbody>
+        </table>
+        <p>Excel respeta el mismo orden que en matemática: primero lo que está entre paréntesis, después potencias, después multiplicaciones y divisiones, y al final sumas y restas.</p>
+        <div class="doc"><div class="lbl">El error de los paréntesis</div>
+<pre>  Promedio de dos cantidades, B2 = 480 y B3 = 1.200
+
+  =B2+B3/2       →   1.080    ✗  divide solo B3 y después suma
+  =(B2+B3)/2     →     840    ✓  primero suma, después divide</pre>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="5">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">05</span><span class="op-t">Copiar la fórmula a toda la columna</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>No hace falta escribir la fórmula en cada fila. Se escribe una vez y se copia con el <b>controlador de relleno</b>: el cuadradito que aparece en la esquina inferior derecha de la celda seleccionada.</p>
+        <ol>
+          <li>Hacer clic en E2, la celda que tiene la fórmula.</li>
+          <li>Llevar el mouse a la <b>esquina inferior derecha</b> de la celda. El cursor cambia de una cruz blanca gruesa a una <b>cruz negra fina</b>.</li>
+          <li>Con esa cruz, <b>hacer doble clic</b>. La fórmula se copia hacia abajo hasta la última fila con datos. (También se puede arrastrar hasta donde quieras.)</li>
+          <li>Hacer clic en E4 y mirar la barra de fórmulas.</li>
+        </ol>
+        <div class="win">
+          <div class="win-bar">El controlador de relleno <span>— ☐ ✕</span></div>
+<pre>        B          C            E
+   ┌──────────┬──────────┬──────────────┐
+ 2 │      480 │       85 │       40.800 │
+   │          │          │             ■│ ← controlador: doble clic
+ 3 │    1.200 │       12 │              │
+ 4 │      350 │      340 │              │</pre>
+        </div>
+        <div class="doc"><div class="lbl">Lo que hay en cada celda después de copiar</div>
+<pre>        E2   =B2*C2
+        E3   =B3*C3    ← Excel cambió el número de fila
+        E4   =B4*C4
+        E5   =B5*C5
+        E6   =B6*C6</pre>
+        </div>
+        <div class="box ok">
+          <b class="t">Excel no copia la fórmula: copia la instrucción</b>
+          <p>Lo que Excel guarda en E2 no es «B2 por C2» sino algo así como <b>«las dos celdas que están tres y dos lugares a mi izquierda, en mi misma fila»</b>. Al copiarla una fila más abajo, esa instrucción apunta a B3 y C3. Esto se llama <b>referencia relativa</b>, y casi siempre es lo que uno quiere. El módulo 4 muestra cuándo no.</p>
+        </div>
+        <div class="box tip">
+          <b class="t">Probalo en el laboratorio</b>
+          <p>El <a class="lnk" href="#lab">escenario 1 del laboratorio</a> es exactamente esta operación. Escribí la fórmula, copiala y activá <b>Mostrar fórmulas</b> para ver cómo cambió en cada fila.</p>
+        </div>
+        <div class="box">
+          <b class="t">El controlador también arma series</b>
+          <p>Si escribís <code>Enero</code> y arrastrás, sigue con febrero, marzo… Lo mismo con días de la semana. Con números, escribí los dos primeros (<code>1</code> y <code>2</code>), seleccioná ambos y arrastrá: Excel continúa la serie.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="6">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">06</span><span class="op-t">Leer los mensajes de error</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Cuando una fórmula no puede calcularse, Excel no se queda callado: muestra un código que empieza con <code>#</code>. Cada código dice qué pasó, así que vale la pena aprender a leerlos en lugar de borrar todo y empezar de nuevo.</p>
+        <table class="t">
+          <thead><tr><th>Lo que aparece</th><th>Qué significa</th><th>Cómo se arregla</th></tr></thead>
+          <tbody>
+            <tr><td><code>#####</code></td><td>No es un error: el número no entra en la columna</td><td>Ensanchar la columna</td></tr>
+            <tr><td><code>#¡DIV/0!</code></td><td>Se dividió por cero o por una celda vacía</td><td>Revisar el divisor: ¿falta cargar un dato?</td></tr>
+            <tr><td><code>#¿NOMBRE?</code></td><td>Excel no reconoce una palabra: función mal escrita</td><td>Revisar el nombre: <code>SUMA</code>, no <code>SUMAR</code> ni <code>SUM</code></td></tr>
+            <tr><td><code>#¡VALOR!</code></td><td>Se quiso hacer una cuenta con un texto</td><td>Buscar el número cargado como texto (operación 2)</td></tr>
+            <tr><td><code>#¡REF!</code></td><td>La fórmula apunta a una celda que ya no existe</td><td>Pasa al borrar filas o columnas usadas. Deshacer con <kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
+          </tbody>
+        </table>
+        <ol>
+          <li>Para practicar, en una celda vacía escribir <code>=B2/F2</code> (F2 está vacía). Aparece <code>#¡DIV/0!</code>.</li>
+          <li>En otra, escribir <code>=A2*2</code> (A2 tiene texto). Aparece <code>#¡VALOR!</code>.</li>
+          <li>Hacer clic en la celda con el error: a la izquierda aparece un <b>rombo amarillo con un signo de exclamación</b>. Al desplegarlo, Excel explica el problema y ofrece ayuda.</li>
+          <li>Borrar las dos celdas de prueba.</li>
+        </ol>
+        <div class="box warn">
+          <b class="t">Los errores se contagian</b>
+          <p>Si una celda tiene un error y otra fórmula la usa, el error pasa a la segunda, y de ahí al total. Un <code>#¡VALOR!</code> en el total de abajo casi nunca está en el total: está en alguna de las filas de arriba. Hay que buscar <b>el primero</b>.</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ MÓDULO 3 ══════════ -->
+<section id="m3">
+  <div class="wrap">
+    <div class="mod"><div class="num">3</div><div><h2>Funciones</h2><p>Fórmulas ya armadas para las cuentas de todos los días</p></div></div>
+
+    <div class="op" data-op="7">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">07</span><span class="op-t">Sumar una columna con SUMA y Autosuma</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Una <b>función</b> es una fórmula que Excel ya trae armada. Se escribe con su nombre, y entre paréntesis los datos con los que tiene que trabajar, que se llaman <b>argumentos</b>.</p>
+        <div class="doc"><div class="lbl">Cómo se lee una función</div>
+<pre>        =SUMA( E2:E6 )
+         │      │
+         │      └── argumento: el rango a sumar
+         └── nombre de la función
+
+   Se lee: «sumá todo lo que hay desde E2 hasta E6»</pre>
+        </div>
+        <h3>Con Autosuma, sin escribir</h3>
+        <ol>
+          <li>En A7 escribir <code>TOTAL</code>.</li>
+          <li>Hacer clic en E7, debajo del último subtotal.</li>
+          <li>Ir a <span class="ruta">Inicio › Edición › Autosuma</span>, el botón con la letra griega <b>Σ</b>.</li>
+          <li>Excel propone <code>=SUMA(E2:E6)</code> y marca el rango con una línea punteada que se mueve. <b>Verificar que el rango sea el correcto</b> antes de aceptar.</li>
+          <li>Apretar <kbd>Enter</kbd>.</li>
+        </ol>
+        <div class="win">
+          <div class="win-bar">Excel — Inicio › grupo Edición <span>— ☐ ✕</span></div>
+<pre> ┌──────── Edición ────────┐
+ │                          │
+ │   Σ Autosuma  ▼          │ ← clic en Σ: suma
+ │   ⬇ Rellenar  ▼          │   clic en ▼: Promedio, Contar,
+ │   ◇ Borrar    ▼          │   Máx, Mín...
+ │                          │
+ └──────────────────────────┘</pre>
+        </div>
+        <div class="box warn">
+          <b class="t">Autosuma se frena en la primera celda vacía</b>
+          <p>Si en el medio de la columna hay una celda vacía, Autosuma propone sumar solo desde ahí hacia abajo. Por eso el paso 4 importa: si el rango está mal, se puede corregir arrastrando el mouse sobre las celdas correctas antes de apretar Enter.</p>
+        </div>
+        <div class="box">
+          <b class="t">Por qué SUMA y no E2+E3+E4+E5+E6</b>
+          <p>Da lo mismo con cinco filas. Con doscientas, nadie escribe doscientas sumas sin equivocarse. Y hay una ventaja más: si insertás una fila <b>dentro</b> del rango, <code>=SUMA(E2:E6)</code> se convierte sola en <code>=SUMA(E2:E7)</code>. La suma escrita a mano no se entera.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="8">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">08</span><span class="op-t">Promedio, máximo, mínimo y conteos</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Con SUMA, estas cinco funciones resuelven la mayor parte de los resúmenes de un inventario. Todas se escriben igual: nombre y rango entre paréntesis.</p>
+        <table class="t">
+          <thead><tr><th>Función</th><th>Qué devuelve</th><th>Pregunta que responde en el depósito</th></tr></thead>
+          <tbody>
+            <tr><td><code>=PROMEDIO(B2:B6)</code></td><td>El promedio de los números</td><td>¿Cuántas unidades tenemos en promedio por producto?</td></tr>
+            <tr><td><code>=MAX(C2:C6)</code></td><td>El número más grande</td><td>¿Cuánto cuesta el producto más caro?</td></tr>
+            <tr><td><code>=MIN(B2:B6)</code></td><td>El número más chico</td><td>¿Cuál es el stock más bajo? ¿Hay que reponer?</td></tr>
+            <tr><td><code>=CONTAR(B2:B6)</code></td><td>Cuántas celdas tienen <b>números</b></td><td>¿A cuántos productos ya se les cargó la cantidad?</td></tr>
+            <tr><td><code>=CONTARA(A2:A6)</code></td><td>Cuántas celdas <b>no están vacías</b>, tengan lo que tengan</td><td>¿Cuántos productos hay en el listado?</td></tr>
+          </tbody>
+        </table>
+        <ol>
+          <li>Debajo de la tabla, dejar una fila libre y armar un pequeño resumen: en A9 escribir <code>Productos</code>, en A10 <code>Stock promedio</code>, en A11 <code>Costo máximo</code>, en A12 <code>Costo mínimo</code>.</li>
+          <li>En B9 escribir <code>=CONTARA(A2:A6)</code>. Debe dar 5.</li>
+          <li>En B10, <code>=PROMEDIO(B2:B6)</code>. En B11, <code>=MAX(C2:C6)</code>. En B12, <code>=MIN(C2:C6)</code>.</li>
+          <li>Comprobar: agregar un producto nuevo en la fila 7… y ver que el resumen <b>no lo incluye</b>. Hay que ampliar los rangos. Eso se resuelve mejor insertando filas dentro del rango, como en la operación anterior.</li>
+        </ol>
+        <div class="box warn">
+          <b class="t">CONTAR y CONTARA no son lo mismo</b>
+          <p><code>CONTAR</code> solo cuenta celdas con números. Si la usás sobre la columna de nombres de productos, da <b>cero</b>, aunque haya cinco productos. Para contar filas de un listado, usá <code>CONTARA</code> sobre una columna que siempre esté completa, como la del código o la descripción.</p>
+        </div>
+        <div class="box tip">
+          <b class="t">El control rápido sin fórmulas</b>
+          <p>Seleccioná un rango de números y mirá la <b>barra de estado</b>, abajo a la derecha de la ventana: Excel muestra el promedio, el recuento y la suma sin escribir nada. Sirve para verificar en un segundo si una fórmula da lo que tiene que dar.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="9">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">09</span><span class="op-t">Insertar una función con el asistente</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Cuando no te acordás cómo se escribe una función, Excel tiene un asistente que la arma por vos y explica cada argumento.</p>
+        <ol>
+          <li>Hacer clic en la celda donde va el resultado.</li>
+          <li>Hacer clic en el botón <b>fx</b>, a la izquierda de la barra de fórmulas. (También está en <span class="ruta">Fórmulas › Insertar función</span>.)</li>
+          <li>En <b>Buscar una función</b>, escribir lo que querés hacer en palabras: «promedio», «contar», «máximo». Apretar <b>Ir</b>.</li>
+          <li>Elegir la función de la lista: abajo aparece una explicación de qué hace. Aceptar.</li>
+          <li>En el cuadro de <b>Argumentos de función</b>, hacer clic en el primer casillero y <b>seleccionar el rango con el mouse</b> sobre la hoja. Excel muestra el resultado en el mismo cuadro antes de aceptar.</li>
+        </ol>
+        <div class="win">
+          <div class="win-bar">Argumentos de función <span>— ☐ ✕</span></div>
+<pre>  PROMEDIO
+  ┌─────────────────────────────────────────────────┐
+  │ Número1  │ B2:B6               │ = {480;1200;...│ ← seleccionar
+  │ Número2  │                     │ = número        │   con el mouse
+  └─────────────────────────────────────────────────┘
+                                   = 576
+  Devuelve el promedio (media aritmética) de los
+  argumentos.
+
+  Resultado de la fórmula = 576       [ Aceptar ]</pre>
+        </div>
+        <div class="box">
+          <b class="t">Mientras escribís, Excel te ayuda</b>
+          <p>Si escribís <code>=PRO</code> en una celda, aparece una lista con las funciones que empiezan así. Con las flechas elegís y con <kbd>Tab</kbd> la confirmás. Después de abrir el paréntesis, aparece debajo un recuadro con los argumentos que espera, y el que estás completando queda en negrita.</p>
+        </div>
+        <div class="box warn">
+          <b class="t">Varios argumentos: punto y coma</b>
+          <p>Algunas funciones reciben más de un dato. En Argentina se separan con <b>punto y coma</b>: <code>=SUMA(E2:E6;E10:E14)</code> suma los dos rangos. Si escribís una coma, Excel la interpreta como decimal y la fórmula da error.</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ MÓDULO 4 ══════════ -->
+<section id="m4">
+  <div class="wrap">
+    <div class="mod"><div class="num">4</div><div><h2>Referencias relativas, absolutas y mixtas</h2><p>Qué se mueve y qué se queda quieto cuando copiás una fórmula</p></div></div>
+
+    <div class="box">
+      <b class="t">La herramienta de diagnóstico de este módulo</b>
+      <p>En Word tenías <b>Mostrar todo</b> (¶) para ver lo que no se imprime. En Excel el equivalente es <span class="ruta">Fórmulas › Mostrar fórmulas</span>: todas las celdas pasan a mostrar su fórmula en lugar del resultado. Con un clic más, vuelve a la normalidad. Usalo en las tres operaciones que siguen.</p>
+    </div>
+
+    <div class="op" data-op="10">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">10</span><span class="op-t">Ver el problema de la referencia relativa</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Vamos a calcular el IVA de cada subtotal. La alícuota se escribe <b>una sola vez</b>, en una celda aparte, para que si cambia haya que tocar un solo lugar.</p>
+        <ol>
+          <li>En H1 escribir <code>Alícuota IVA</code> y en H2 escribir <code>21%</code>.</li>
+          <li>En F1 escribir <code>IVA</code>. En F2, la fórmula <code>=E2*H2</code>. Da 8.568: correcto.</li>
+          <li>Copiar F2 hacia abajo con doble clic en el controlador de relleno.</li>
+          <li>Mirar el resultado: <b>todas las filas de abajo dan cero</b>.</li>
+          <li>Activar <span class="ruta">Fórmulas › Mostrar fórmulas</span> para ver por qué.</li>
+        </ol>
+        <div class="doc"><div class="lbl">Con Mostrar fórmulas activado</div>
+<pre>          E              F               G      H
+   1   Subtotal       IVA                     Alícuota IVA
+   2   =B2*C2         =E2*H2                  0,21
+   3   =B3*C3         =E3*H3   ← H3 está vacía: da 0
+   4   =B4*C4         =E4*H4   ← H4 está vacía: da 0
+   5   =B5*C5         =E5*H5
+   6   =B6*C6         =E6*H6
+                         ▲
+        la alícuota se fue moviendo hacia abajo,
+        pero el 21% está solo en H2</pre>
+        </div>
+        <div class="box warn">
+          <b class="t">Qué pasó</b>
+          <p>La referencia relativa hizo lo que hace siempre: al bajar una fila, todas las direcciones bajaron una fila. Con <code>E2</code> estaba bien, porque cada fila tiene su propio subtotal. Con <code>H2</code> estaba mal, porque la alícuota es <b>una sola para todas las filas</b>.</p>
+          <p>La solución tentadora es escribir <code>=E2*21%</code>. No: si el IVA cambia, hay que corregir cada fórmula. La solución correcta es la operación siguiente.</p>
+        </div>
+        <div class="box tip">
+          <b class="t">Probalo en el laboratorio</b>
+          <p>El <a class="lnk" href="#lab">escenario 2</a> reproduce este error. Hacelo mal a propósito primero: ver los ceros es la mejor forma de entender la operación 11.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="11">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">11</span><span class="op-t">Fijar una celda con referencia absoluta</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Para que una dirección <b>no se mueva</b> al copiar, se le pone el signo <code>$</code> adelante de la letra y adelante del número: <code>$H$2</code>. Eso es una <b>referencia absoluta</b>.</p>
+        <ol>
+          <li>Hacer clic en F2 y, en la barra de fórmulas, poner el cursor sobre <code>H2</code>.</li>
+          <li>Apretar <kbd>F4</kbd>. La dirección cambia a <code>$H$2</code>. La fórmula queda <code>=E2*$H$2</code>.</li>
+          <li>Apretar <kbd>Enter</kbd> y volver a copiar F2 hacia abajo.</li>
+          <li>Con Mostrar fórmulas activado, comprobar que todas las filas dicen <code>$H$2</code>.</li>
+          <li>Agregar la columna <b>Total</b> en G: <code>=E2+F2</code>, y copiarla.</li>
+          <li><b>La prueba que demuestra que está bien hecho</b>: cambiar H2 de 21% a 10,5%. Toda la columna de IVA y la de totales se recalculan de una vez.</li>
+        </ol>
+        <div class="doc"><div class="lbl">Ahora sí</div>
+<pre>          E              F                 G
+   1   Subtotal       IVA               Total
+   2   =B2*C2         =E2*$H$2          =E2+F2
+   3   =B3*C3         =E3*$H$2          =E3+F3
+   4   =B4*C4         =E4*$H$2          =E4+F4
+                          ▲
+             el subtotal se mueve; la alícuota, no</pre>
+        </div>
+        <div class="box ok">
+          <b class="t">Cómo se lee el signo $</b>
+          <p>El <code>$</code> <b>ancla lo que tiene inmediatamente a su derecha</b>. En <code>$H$2</code> hay dos signos: uno ancla la columna H y el otro ancla la fila 2. Por eso no se mueve ni para abajo ni para el costado.</p>
+        </div>
+        <div class="box tip">
+          <b class="t">Si F4 no hace nada</b>
+          <p>En muchas notebooks las teclas F están ocupadas por el brillo o el volumen. Probá con <kbd>Fn</kbd>+<kbd>F4</kbd>. Y si tampoco, escribí el <code>$</code> a mano: es exactamente lo mismo.</p>
+        </div>
+        <div class="box">
+          <b class="t">Cuándo hace falta una absoluta</b>
+          <p>Siempre que la fórmula use un dato que es <b>uno para todas las filas</b>: una alícuota, un tipo de cambio, el costo del kilómetro, un porcentaje de merma, el valor de la hora de un operario. Ese dato va en su propia celda, con un rótulo al lado, y se usa con <code>$</code>.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="op" data-op="12">
+      <button class="op-h" type="button"><span class="chk">✓</span><span class="op-n">12</span><span class="op-t">Armar una tabla de doble entrada con referencias mixtas</span><span class="chev">▼</span></button>
+      <div class="op-b"><div class="in">
+        <p>Hay un tercer caso: que la dirección se mueva en un sentido y quede quieta en el otro. Se llama <b>referencia mixta</b> y lleva un solo <code>$</code>. Es lo que permite llenar una tabla de doble entrada con <b>una sola fórmula</b>.</p>
+        <p>El caso: el costo de un flete es la distancia por la tarifa por kilómetro, y la tarifa depende del vehículo. Queremos una tabla con todas las combinaciones.</p>
+        <ol>
+          <li>En una hoja nueva, llamada <code>Fletes</code>, cargar los datos así:</li>
+        </ol>
+        <div class="doc"><div class="lbl">Datos de la tabla de fletes</div>
+<pre>           A              B            C           D
+   1   km \ vehículo   Utilitario    Camión      Semi
+   2   $ por km             950       1.600      2.400
+   3        50
+   4       100
+   5       150
+   6       200
+   7       250</pre>
+        </div>
+        <ol start="2">
+          <li>En B3 escribir <code>=$A3*B$2</code>. Da 47.500.</li>
+          <li>Copiar B3 hacia la derecha hasta D3, y después las tres celdas hacia abajo hasta la fila 7. (Se puede seleccionar B3:D3 y hacer doble clic en el controlador.)</li>
+          <li>Con Mostrar fórmulas, mirar la celda D7: tiene que decir <code>=$A7*D$2</code>.</li>
+        </ol>
+        <div class="doc"><div class="lbl">Por qué funciona</div>
+<pre>   =$A3 * B$2
+    │       │
+    │       └── B$2: la fila 2 está anclada.
+    │           Al bajar, sigue leyendo las tarifas.
+    │           Al ir a la derecha, cambia de vehículo.
+    │
+    └── $A3: la columna A está anclada.
+        Al ir a la derecha, sigue leyendo los km.
+        Al bajar, cambia de distancia.</pre>
+        </div>
+        <h3>Las cuatro formas de una dirección</h3>
+        <p>Cada vez que apretás <kbd>F4</kbd> con el cursor sobre una dirección, cambia a la forma siguiente:</p>
+        <table class="t">
+          <thead><tr><th>Forma</th><th>Tipo</th><th>Al copiar hacia abajo</th><th>Al copiar a la derecha</th></tr></thead>
+          <tbody>
+            <tr><td><code>A2</code></td><td>Relativa</td><td>Cambia la fila</td><td>Cambia la columna</td></tr>
+            <tr><td><code>$A$2</code></td><td>Absoluta</td><td>No cambia</td><td>No cambia</td></tr>
+            <tr><td><code>A$2</code></td><td>Mixta: fila fija</td><td>No cambia</td><td>Cambia la columna</td></tr>
+            <tr><td><code>$A2</code></td><td>Mixta: columna fija</td><td>Cambia la fila</td><td>No cambia</td></tr>
+          </tbody>
+        </table>
+        <div class="box tip">
+          <b class="t">Probalo en el laboratorio</b>
+          <p>El <a class="lnk" href="#lab">escenario 3</a> es esta tabla. Probá primero con <code>=A3*B2</code> sin signos y rellená el bloque: vas a ver números absurdos. Después con un solo <code>$</code> en cada dirección. Y después con los dos <code>$</code> en las dos. Solo una de las combinaciones llena bien la tabla.</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ LABORATORIO ══════════ -->
+<section id="lab">
+  <div class="wrap">
+    <span class="tag">Laboratorio</span>
+    <h2>Probá las referencias acá mismo</h2>
+    <p class="lead">Una planilla simulada con tres escenarios. Hacé clic en una celda, escribí la fórmula en la barra de arriba y apretá Enter. Las celdas a las que apunta la fórmula se marcan con un borde de color, igual que en Excel. Equivocarte acá no cuesta nada: hay un botón para empezar de nuevo.</p>
+
+    <div class="lab">
+      <div class="sc-tabs" role="tablist">
+        <button type="button" role="tab" data-sc="s1" aria-selected="true">Escenario 1<b>Subtotales · relativa</b></button>
+        <button type="button" role="tab" data-sc="s2" aria-selected="false">Escenario 2<b>IVA · absoluta</b></button>
+        <button type="button" role="tab" data-sc="s3" aria-selected="false">Escenario 3<b>Fletes · mixta</b></button>
+      </div>
+      <div class="lab-in">
+        <div class="consigna" id="consigna"></div>
+        <div class="fbar">
+          <div class="nb" id="nb">A1</div>
+          <div class="fx">fx</div>
+          <input id="fin" type="text" autocomplete="off" spellcheck="false" aria-label="Barra de fórmulas">
+          <button class="dol" id="dol" type="button" title="Cambia la dirección donde está el cursor: A1 → $A$1 → A$1 → $A1">$ · F4</button>
+        </div>
+        <div class="sheet-wrap"><table class="sheet" id="sheet"></table></div>
+        <div class="lab-btns">
+          <button type="button" id="b-abajo">⬇ Copiar hacia abajo</button>
+          <button type="button" id="b-der">➡ Copiar a la derecha</button>
+          <button type="button" id="b-bloque">▦ Rellenar el bloque</button>
+          <button type="button" id="b-mf">Mostrar fórmulas</button>
+          <button type="button" id="b-reset">↺ Empezar de nuevo</button>
+        </div>
+        <div class="estado" id="estado" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SHEETS E IA ══════════ -->
+<section id="otros">
+  <div class="wrap">
+    <span class="tag">Para cerrar el tema</span>
+    <h2>Lo mismo en Google Sheets, y con ayuda de IA</h2>
+    <p class="lead">Todo lo de esta clase funciona igual en las otras planillas. Las diferencias son de lugar, no de lógica.</p>
+
+    <table class="t">
+      <thead><tr><th>Lo que buscás</th><th>Excel</th><th>Google Sheets</th><th>LibreOffice Calc</th></tr></thead>
+      <tbody>
+        <tr><td>Ver las fórmulas</td><td>Fórmulas › Mostrar fórmulas</td><td>Ver › Mostrar › Fórmulas</td><td>Ver › Mostrar fórmula</td></tr>
+        <tr><td>Autosuma</td><td>Inicio › Σ</td><td>Botón Σ de la barra de herramientas</td><td>Botón Σ junto a la barra de fórmulas</td></tr>
+        <tr><td>Fijar una dirección</td><td><kbd>F4</kbd></td><td><kbd>F4</kbd></td><td><kbd>Shift</kbd>+<kbd>F4</kbd></td></tr>
+        <tr><td>Máximo y mínimo</td><td><code>MAX</code> · <code>MIN</code></td><td><code>MAX</code> · <code>MIN</code></td><td><code>MÁX</code> · <code>MÍN</code>, con tilde</td></tr>
+        <tr><td>Guardar como Excel</td><td>Archivo › Guardar como</td><td>Archivo › Descargar › Microsoft Excel (.xlsx)</td><td>Guardar como › tipo Excel 2007-365</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box tip">
+      <b class="t">Si en Sheets las fórmulas piden coma</b>
+      <p>Sheets usa coma o punto y coma según la <b>configuración regional</b> de la hoja. Fijala en <span class="ruta">Archivo › Configuración › Configuración regional › Argentina</span> y vas a trabajar igual que en Excel. Si una función en español no la reconoce, probá con el nombre en inglés: <code>SUM</code>, <code>AVERAGE</code>, <code>COUNTA</code>.</p>
+    </div>
+
+    <h3>Pedirle una fórmula a una IA</h3>
+    <p>Funciona bien, con dos condiciones. La primera es <b>describir la planilla con las direcciones exactas</b>: no «calculame el IVA», sino algo así:</p>
+    <div class="doc"><div class="lbl">Un pedido que da una respuesta usable</div>
+<pre>  Tengo una planilla de Excel en español, configuración Argentina.
+  En la columna E, de E2 a E40, están los subtotales.
+  En la celda H2 está la alícuota de IVA como porcentaje.
+  Necesito en F2 una fórmula para el IVA que pueda copiar
+  hacia abajo sin que se mueva la alícuota.</pre>
+    </div>
+    <p>La segunda condición es <b>verificar siempre</b>. Las IA suelen responder con los nombres en inglés y con comas, y a veces se equivocan en el rango. Probá la fórmula con una fila que puedas calcular a mano, y recién después copiala.</p>
+  </div>
+</section>
+
+<!-- ══════════ TP ══════════ -->
+<section id="tp">
+  <div class="wrap">
+    <span class="tag">Trabajo domiciliario</span>
+    <h2>Trabajo práctico N.º 8</h2>
+    <p class="lead">Individual. Se entrega <b>un archivo de Excel con dos hojas</b> al inicio de la clase siguiente. Todo lo que se pide está resuelto en las doce operaciones de arriba.</p>
+
+    <div class="tp">
+      <h3>Valorización del inventario de un depósito</h3>
+      <p>Una planilla con el inventario de un depósito y su valorización con IVA, más una tabla de costos de flete. Los productos y los precios los inventás vos: tienen que ser verosímiles para el rubro que elijas (ferretería, alimentos, repuestos, librería, lo que quieras).</p>
+      <dl class="grid">
+        <div><dt>Formato</dt><dd>.xlsx</dd></div>
+        <div><dt>Hojas</dt><dd>Inventario y Fletes</dd></div>
+        <div><dt>Modalidad</dt><dd>Individual</dd></div>
+        <div><dt>Entrega</dt><dd>Clase siguiente</dd></div>
+      </dl>
+    </div>
+
+    <h3>Hoja «Inventario»</h3>
+    <table class="t">
+      <thead><tr><th>N.º</th><th>Lo que tiene que tener</th><th>Operación</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Al menos <b>10 productos</b> con las columnas Código, Descripción, Stock (unidades) y Costo unitario, cargados como el tipo de dato correcto</td><td>02</td></tr>
+        <tr><td>2</td><td>Columna <b>Valor de stock</b> = Stock × Costo unitario, escrita una vez y copiada</td><td>04 y 05</td></tr>
+        <tr><td>3</td><td>Una celda con la <b>alícuota de IVA</b>, con su rótulo, y las columnas <b>IVA</b> y <b>Valor con IVA</b> que la usan con referencia absoluta</td><td>10 y 11</td></tr>
+        <tr><td>4</td><td>Una fila de <b>totales</b> con <code>SUMA</code> para Valor de stock, IVA y Valor con IVA</td><td>07</td></tr>
+        <tr><td>5</td><td>Un <b>resumen</b> con: cantidad de productos, stock promedio, costo unitario máximo y mínimo</td><td>08</td></tr>
+        <tr><td>6</td><td>Importes en formato <b>Moneda</b> con dos decimales, alícuota en <b>Porcentaje</b>, y ninguna celda con <code>#####</code></td><td>03</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Hoja «Fletes»</h3>
+    <table class="t">
+      <thead><tr><th>N.º</th><th>Lo que tiene que tener</th><th>Operación</th></tr></thead>
+      <tbody>
+        <tr><td>7</td><td>Una tabla de doble entrada de <b>al menos 5 distancias por 3 vehículos</b>, llenada con <b>una sola fórmula</b> con referencias mixtas, copiada a todo el bloque</td><td>12</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box warn">
+      <b class="t">Condición de entrega</b>
+      <p>La planilla se abre con <span class="ruta">Fórmulas › Mostrar fórmulas</span> activado. <b>Toda celda que sea un cálculo tiene que mostrar una fórmula</b>, no un número. Y <b>ninguna fórmula puede tener números escritos adentro</b>: ni el 21% del IVA ni las tarifas. Si un resultado está tipeado a mano, ese punto no cumple aunque el número sea correcto.</p>
+      <p>Es el equivalente de Mostrar todo en Word: en diez segundos se ve si la planilla calcula o si solo tiene números.</p>
+    </div>
+
+    <div class="box">
+      <b class="t">Sobre el uso de IA</b>
+      <p>Podés usarla, como en los trabajos anteriores. Agregá al final de la hoja Inventario una celda que diga para qué la usaste, o «No usé IA». Declararlo no baja la nota.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CHECKLIST ══════════ -->
+<section id="check">
+  <div class="wrap">
+    <span class="tag">Antes de entregar</span>
+    <h2>Revisá tu trabajo</h2>
+    <p class="lead">Ocho comprobaciones. Varias consisten en <b>cambiar un dato y ver si la planilla reacciona</b>: es la prueba de que calcula de verdad. Después de cada prueba, deshacé con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+
+    <div class="cl" id="checklist">
+      <label><input type="checkbox"><span><b>Activé Mostrar fórmulas</b> y todas las celdas de Valor de stock, IVA, Valor con IVA, totales, resumen y fletes muestran una fórmula.</span></label>
+      <label><input type="checkbox"><span><b>Cambié la alícuota de 21% a 10,5%</b> y cambiaron todas las filas de IVA, todas las de Valor con IVA y los totales.</span></label>
+      <label><input type="checkbox"><span><b>Cambié el stock de un producto</b> y se actualizaron su valor, los totales y el stock promedio.</span></label>
+      <label><input type="checkbox"><span><b>Ninguna fórmula tiene números escritos adentro.</b> Solo direcciones de celdas y nombres de funciones.</span></label>
+      <label><input type="checkbox"><span><b>Todos los números están alineados a la derecha</b> antes de darles formato. Si alguno está a la izquierda, es texto y hay que volver a cargarlo.</span></label>
+      <label><input type="checkbox"><span><b>No hay <code>#####</code> ni errores que empiecen con <code>#</code></b> en ninguna de las dos hojas.</span></label>
+      <label><input type="checkbox"><span><b>En Fletes, la celda de la esquina inferior derecha</b> sigue apuntando a la columna de las distancias y a la fila de las tarifas.</span></label>
+      <label><input type="checkbox"><span><b>Las dos hojas tienen nombre</b> (Inventario y Fletes) y no quedó ninguna Hoja1 vacía.</span></label>
+    </div>
+
+    <div class="box tip" style="margin-top:24px">
+      <b class="t">Si algo no te sale</b>
+      <p>Anotá en qué operación te trabaste, qué fórmula escribiste y qué error apareció, y traelo a la clase siguiente. Con la fórmula a la vista, casi cualquier problema se resuelve en cinco minutos.</p>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <span>INFORMÁTICA · Tecnicatura Superior en Logística · UTN-FRT</span>
+  <span>Unidad 5 · Clase 9</span>
+</div></footer>
+
+<script>
+/* ═══ Progreso y checklist ═══ */
+(function(){
+  "use strict";
+  var CLAVE="informatica-c9-progreso";
+  var ops=document.querySelectorAll(".op");
+  var hechas=document.getElementById("hechas");
+  var barra=document.getElementById("barra");
+  var total=ops.length;
+  function leer(){ try{ var v=localStorage.getItem(CLAVE); return v?JSON.parse(v):[]; }catch(e){ return []; } }
+  function guardar(a){ try{ localStorage.setItem(CLAVE,JSON.stringify(a)); }catch(e){} }
+  function pintar(){ var n=document.querySelectorAll(".op.done").length; hechas.textContent=n; barra.style.width=(n/total*100)+"%"; }
+  var g=leer();
+  ops.forEach(function(op){ if(g.indexOf(op.dataset.op)>-1) op.classList.add("done"); });
+  pintar();
+  ops.forEach(function(op){
+    var h=op.querySelector(".op-h"), chk=op.querySelector(".chk");
+    h.addEventListener("click",function(e){
+      if(e.target===chk||chk.contains(e.target)){
+        op.classList.toggle("done");
+        var l=[]; document.querySelectorAll(".op.done").forEach(function(o){l.push(o.dataset.op);});
+        guardar(l); pintar(); return;
+      }
+      op.classList.toggle("open");
+    });
+  });
+  // Los enlaces al laboratorio no deben cerrar la operación
+  document.querySelectorAll(".op-b a").forEach(function(a){ a.addEventListener("click",function(e){ e.stopPropagation(); }); });
+  var CK=CLAVE+"-check", cajas=document.querySelectorAll("#checklist input");
+  try{ var s=localStorage.getItem(CK); if(s){ var a=JSON.parse(s); cajas.forEach(function(c,i){ c.checked=!!a[i]; }); } }catch(e){}
+  cajas.forEach(function(c){ c.addEventListener("change",function(){ var a=[]; cajas.forEach(function(x){a.push(x.checked);}); try{ localStorage.setItem(CK,JSON.stringify(a)); }catch(e){} }); });
+  document.getElementById("reset").addEventListener("click",function(){
+    ops.forEach(function(op){op.classList.remove("done");}); guardar([]); pintar();
+    cajas.forEach(function(i){i.checked=false;}); try{ localStorage.removeItem(CK); }catch(e){}
+  });
+})();
+
+/* ═══ Motor de fórmulas del laboratorio ═══ */
+var Motor=(function(){
+  "use strict";
+  var ERR={div:"#¡DIV/0!",nom:"#¿NOMBRE?",val:"#¡VALOR!",ref:"#¡REF!",circ:"#¡CIRC!"};
+  function colNum(s){ var n=0; for(var i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64); return n; }
+  function colStr(n){ var s=""; while(n>0){ var m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+  function parseNum(s){
+    s=String(s).trim(); var pct=false;
+    if(/%$/.test(s)){ pct=true; s=s.slice(0,-1).trim(); }
+    if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)||/^-?\d+(,\d+)?$/.test(s)){
+      var n=parseFloat(s.replace(/\./g,"").replace(",",".")); return pct?n/100:n;
+    }
+    return null;
+  }
+  function tokenize(f){
+    var t=[], i=0, m;
+    while(i<f.length){
+      var r=f.slice(i);
+      if(/^\s/.test(r)){ i++; continue; }
+      if((m=r.match(/^#¡REF!/))){ t.push({k:"err",v:ERR.ref}); i+=m[0].length; continue; }
+      if((m=r.match(/^(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z(])/))){ t.push({k:"ref",v:m[0],c:colNum(m[2]),r:+m[4]}); i+=m[0].length; continue; }
+      if((m=r.match(/^\d+(,\d+)?/))){ t.push({k:"num",v:parseFloat(m[0].replace(",","."))}); i+=m[0].length; continue; }
+      if((m=r.match(/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9.]*/))){ t.push({k:"name",v:m[0]}); i+=m[0].length; continue; }
+      if("+-*/^();:%&".indexOf(r[0])>-1){ t.push({k:"op",v:r[0]}); i++; continue; }
+      throw {sintaxis:"No reconozco el carácter «"+r[0]+"». "+(r[0]===","?"En Argentina los argumentos se separan con punto y coma ( ; ), no con coma.":"")};
+    }
+    return t;
+  }
+  function E(v){ return {t:"e",v:v}; }
+  function N(v){ return {t:"n",v:v}; }
+  // Evalúa una fórmula (sin el "=") con un lector de celdas get(c,r) → valor
+  function evaluar(f,get){
+    var t=tokenize(f.toUpperCase()), p=0;
+    function peek(){ return t[p]; }
+    function isOp(v){ return t[p]&&t[p].k==="op"&&t[p].v===v; }
+    function num(x){ // convierte a número o devuelve error
+      if(x.t==="r") return E(ERR.val);
+      if(x.t==="e") return x;
+      if(x.t==="b") return N(0);
+      if(x.t==="n") return x;
+      return E(ERR.val);
+    }
+    function bin(a,b,fn){ a=num(a); if(a.t==="e") return a; b=num(b); if(b.t==="e") return b; return fn(a.v,b.v); }
+    function expr(){
+      var a=term();
+      while(isOp("+")||isOp("-")){ var o=t[p++].v, b=term(); a=bin(a,b,function(x,y){return N(o==="+"?x+y:x-y);}); }
+      return a;
+    }
+    function term(){
+      var a=pow();
+      while(isOp("*")||isOp("/")){ var o=t[p++].v, b=pow(); a=bin(a,b,function(x,y){ if(o==="*") return N(x*y); return y===0?E(ERR.div):N(x/y); }); }
+      return a;
+    }
+    function pow(){
+      var a=un();
+      while(isOp("^")){ p++; var b=un(); a=bin(a,b,function(x,y){return N(Math.pow(x,y));}); }
+      return a;
+    }
+    function un(){
+      if(isOp("-")){ p++; var a=num(un()); return a.t==="e"?a:N(-a.v); }
+      if(isOp("+")){ p++; return un(); }
+      var x=prim();
+      while(isOp("%")){ p++; x=num(x); if(x.t!=="e") x=N(x.v/100); }
+      return x;
+    }
+    function prim(){
+      var k=peek();
+      if(!k) throw {sintaxis:"La fórmula está incompleta."};
+      if(k.k==="num"){ p++; return N(k.v); }
+      if(k.k==="err"){ p++; return E(k.v); }
+      if(k.k==="ref"){
+        p++;
+        if(isOp(":")){
+          p++; var k2=peek();
+          if(!k2||k2.k!=="ref") throw {sintaxis:"Después de los dos puntos tiene que ir otra celda, como en B2:B6."};
+          p++;
+          var c1=Math.min(k.c,k2.c), c2=Math.max(k.c,k2.c), r1=Math.min(k.r,k2.r), r2=Math.max(k.r,k2.r), cs=[];
+          for(var r=r1;r<=r2;r++) for(var c=c1;c<=c2;c++) cs.push(get(c,r));
+          return {t:"r",cells:cs};
+        }
+        return get(k.c,k.r);
+      }
+      if(k.k==="name"){
+        p++;
+        if(!isOp("(")) return E(ERR.nom);
+        p++; var args=[];
+        if(!isOp(")")){
+          args.push(expr());
+          while(isOp(";")){ p++; args.push(expr()); }
+        }
+        if(!isOp(")")) throw {sintaxis:"Falta cerrar un paréntesis, o hay una coma donde va punto y coma."};
+        p++;
+        return func(k.v,args);
+      }
+      if(k.k==="op"&&k.v==="("){
+        p++; var v=expr();
+        if(!isOp(")")) throw {sintaxis:"Falta cerrar un paréntesis."};
+        p++; return v;
+      }
+      throw {sintaxis:"Hay un signo «"+k.v+"» donde no corresponde."};
+    }
+    function aplanar(args){ // devuelve {nums:[], noVacias:n, err}
+      var nums=[], nv=0;
+      for(var i=0;i<args.length;i++){
+        var a=args[i];
+        if(a.t==="r"){
+          for(var j=0;j<a.cells.length;j++){
+            var c=a.cells[j];
+            if(c.t==="e") return {err:c};
+            if(c.t!=="b") nv++;
+            if(c.t==="n") nums.push(c.v);
+          }
+        } else {
+          if(a.t==="e") return {err:a};
+          if(a.t!=="b") nv++;
+          if(a.t==="n") nums.push(a.v);
+          else if(a.t==="s") return {err:E(ERR.val), soloTexto:true};
+        }
+      }
+      return {nums:nums,nv:nv};
+    }
+    function func(n,args){
+      if(["SUMA","PROMEDIO","MAX","MIN","CONTAR","CONTARA"].indexOf(n)<0) return E(ERR.nom);
+      if(n==="CONTARA"){ var nv=0; args.forEach(function(a){ if(a.t==="r") a.cells.forEach(function(c){ if(c.t!=="b") nv++; }); else if(a.t!=="b") nv++; }); return N(nv); }
+      if(n==="CONTAR"){ var q=0; args.forEach(function(a){ if(a.t==="r") a.cells.forEach(function(c){ if(c.t==="n") q++; }); else if(a.t==="n") q++; }); return N(q); }
+      var x=aplanar(args); if(x.err) return x.err;
+      var s=x.nums.reduce(function(a,b){return a+b;},0);
+      if(n==="SUMA") return N(s);
+      if(n==="PROMEDIO") return x.nums.length?N(s/x.nums.length):E(ERR.div);
+      if(n==="MAX") return N(x.nums.length?Math.max.apply(null,x.nums):0);
+      if(n==="MIN") return N(x.nums.length?Math.min.apply(null,x.nums):0);
+    }
+    var res=expr();
+    if(p<t.length) throw {sintaxis:"Sobra algo al final de la fórmula: «"+t[p].v+"»."+(t[p].v===")"?" Hay un paréntesis de más.":"")};
+    if(res.t==="r") return res.cells.length===1?res.cells[0]:E(ERR.val);
+    return res;
+  }
+  // Desplaza las referencias relativas al copiar
+  function mover(raw,dr,dc){
+    if(raw.charAt(0)!=="=") return raw;
+    return "="+raw.slice(1).replace(/(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z(])/g,function(m,dc1,col,dr1,row){
+      var c=colNum(col), r=+row;
+      if(!dc1) c+=dc; if(!dr1) r+=dr;
+      if(c<1||r<1) return "#¡REF!";
+      return dc1+colStr(c)+dr1+r;
+    });
+  }
+  // Cicla A1 → $A$1 → A$1 → $A1 → A1 para la referencia bajo el cursor
+  function ciclarF4(txt,pos){
+    var re=/(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Z(])/gi, m;
+    while((m=re.exec(txt))){
+      var ini=m.index, fin=ini+m[0].length;
+      if(pos>=ini&&pos<=fin){
+        var col=m[2].toUpperCase(), row=m[4], nuevo;
+        if(!m[1]&&!m[3]) nuevo="$"+col+"$"+row;
+        else if(m[1]&&m[3]) nuevo=col+"$"+row;
+        else if(!m[1]&&m[3]) nuevo="$"+col+row;
+        else nuevo=col+row;
+        return {txt:txt.slice(0,ini)+nuevo+txt.slice(fin),pos:ini+nuevo.length};
+      }
+    }
+    return null;
+  }
+  function refsDe(raw){ // celdas y rangos mencionados en la fórmula
+    if(!raw||raw.charAt(0)!=="=") return [];
+    var out=[], re=/(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?(?![A-Z(])/g, m, body=raw.slice(1).toUpperCase();
+    function pr(s){ var q=s.replace(/\$/g,"").match(/([A-Z]+)(\d+)/); return {c:colNum(q[1]),r:+q[2]}; }
+    while((m=re.exec(body))){ var a=pr(m[1]), b=m[2]?pr(m[2]):a; out.push({c1:Math.min(a.c,b.c),r1:Math.min(a.r,b.r),c2:Math.max(a.c,b.c),r2:Math.max(a.r,b.r),rango:!!m[2]}); }
+    return out;
+  }
+  return {evaluar:evaluar,mover:mover,ciclarF4:ciclarF4,parseNum:parseNum,colNum:colNum,colStr:colStr,refsDe:refsDe,ERR:ERR};
+})();
+
+/* ═══ Laboratorio ═══ */
+(function(){
+  "use strict";
+  if(!document.getElementById("sheet")) return;
+  var NC=6, NR=8;
+  var ESC={
+    s1:{
+      consigna:'<b>Objetivo:</b> calcular el subtotal de cada producto y el total.<ol><li>Hacé clic en <b>D2</b>, escribí <code>=B2*C2</code> en la barra y apretá Enter.</li><li>Volvé a seleccionar D2 y apretá <b>Copiar hacia abajo</b>.</li><li>Activá <b>Mostrar fórmulas</b>: mirá cómo cambió el número de fila en cada celda.</li><li>En <b>D7</b> escribí <code>=SUMA(D2:D6)</code>.</li></ol>',
+      datos:{A1:"Producto",B1:"Cantidad",C1:"Costo u.",D1:"Subtotal",
+        A2:"Tornillo hex.",B2:"480",C2:"85",A3:"Arandela",B3:"1.200",C3:"12",A4:"Bulón M8",B4:"350",C4:"340",A5:"Tuerca M8",B5:"350",C5:"95",A6:"Precinto",B6:"500",C6:"30",A7:"TOTAL"},
+      fmt:{C:"money",D:"money"}, hd:[1], fill:{r2:6,c2:4}, bloque:false, sel:"D2"
+    },
+    s2:{
+      consigna:'<b>Objetivo:</b> calcular el IVA de cada fila usando la alícuota de <b>F2</b>, que es una sola para todas.<ol><li>En <b>C2</b> escribí <code>=B2*F2</code> y copiala hacia abajo. Mirá qué pasa en las filas 3 a 6, y seleccioná C3 para ver a qué celda apunta.</li><li>Corregí C2: poné el cursor sobre F2 en la barra y apretá <b>$ · F4</b> (o la tecla F4). Volvé a copiar.</li><li>En <b>D2</b>, el total: <code>=B2+C2</code>. Copialo hacia abajo.</li><li>Cambiá la alícuota de F2 a <code>10,5%</code> y mirá cómo se recalcula todo.</li></ol>',
+      datos:{A1:"Producto",B1:"Subtotal",C1:"IVA",D1:"Total",E1:"",F1:"Alícuota",
+        A2:"Tornillo hex.",B2:"40.800",F2:"21%",A3:"Arandela",B3:"14.400",A4:"Bulón M8",B4:"119.000",A5:"Tuerca M8",B5:"33.250",A6:"Precinto",B6:"15.000"},
+      fmt:{B:"money",C:"money",D:"money",F2:"pct"}, hd:[1], fill:{r2:6,c2:4}, bloque:false, sel:"C2"
+    },
+    s3:{
+      consigna:'<b>Objetivo:</b> llenar toda la tabla de costos de flete (km × $ por km) con <b>una sola fórmula</b> escrita en B3.<ol><li>Probá primero <code>=A3*B2</code>, seleccioná B3 y apretá <b>Rellenar el bloque</b>. Revisá los números: ¿tiene sentido que 250 km en semi cuesten eso?</li><li>Probá con <code>=$A$3*$B$2</code>. Todo igual: tampoco sirve.</li><li>Probá con <code>=$A3*B$2</code>. Seleccioná D7 y mirá a qué celdas apunta.</li></ol>',
+      datos:{A1:"km \\ vehículo",B1:"Utilitario",C1:"Camión",D1:"Semi",A2:"$ por km",B2:"950",C2:"1.600",D2:"2.400",A3:"50",A4:"100",A5:"150",A6:"200",A7:"250"},
+      fmt:{B:"money",C:"money",D:"money"}, hd:[1], fill:{r2:7,c2:4}, bloque:true, sel:"B3"
+    }
+  };
+  var cur="s1", data={}, sel={c:4,r:2}, showF=false;
+  var tbl=document.getElementById("sheet"), fin=document.getElementById("fin"), nb=document.getElementById("nb"), est=document.getElementById("estado");
+  var lastPos=0;
+
+  function key(c,r){ return Motor.colStr(c)+r; }
+  function cargar(id){
+    cur=id; data={}; var d=ESC[id].datos;
+    for(var k in d) data[k]=d[k];
+    var m=ESC[id].sel.match(/([A-Z])(\d+)/); sel={c:Motor.colNum(m[1]),r:+m[2]};
+    document.getElementById("consigna").innerHTML=ESC[id].consigna;
+    document.getElementById("b-bloque").style.display=ESC[id].bloque?"":"none";
+    document.querySelectorAll(".sc-tabs button").forEach(function(b){ b.setAttribute("aria-selected",b.dataset.sc===id?"true":"false"); });
+    mensaje("","");
+    render();
+  }
+  // Evaluación con memo y detección de circularidad
+  var memo, pila;
+  function valor(c,r){
+    var k=key(c,r);
+    if(memo[k]) return memo[k];
+    if(pila[k]) return {t:"e",v:Motor.ERR.circ};
+    var raw=data[k];
+    var v;
+    if(raw===undefined||raw==="") v={t:"b"};
+    else if(raw.charAt(0)==="="){
+      pila[k]=true;
+      try{ v=Motor.evaluar(raw.slice(1),valor); }catch(e){ v={t:"e",v:"#¡ERROR!"}; }
+      delete pila[k];
+    } else {
+      var n=Motor.parseNum(raw); v=n===null?{t:"s",v:raw}:{t:"n",v:n};
+    }
+    memo[k]=v; return v;
+  }
+  function fmtDe(c,r){ var f=ESC[cur].fmt; return f[key(c,r)]||f[Motor.colStr(c)]||null; }
+  function mostrar(v,c,r){
+    if(v.t==="b") return "";
+    if(v.t==="s") return v.v;
+    if(v.t==="e") return v.v;
+    var f=fmtDe(c,r), x=v.v;
+    if(f==="pct") return (x*100).toLocaleString("es-AR",{maximumFractionDigits:2})+"%";
+    if(f==="money") return "$ "+x.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+    return x.toLocaleString("es-AR",{maximumFractionDigits:4});
+  }
+  function render(){
+    memo={}; pila={};
+    var refs=Motor.refsDe(data[key(sel.c,sel.r)]||"");
+    var h='<thead><tr><th class="cn"></th>';
+    for(var c=1;c<=NC;c++) h+="<th>"+Motor.colStr(c)+"</th>";
+    h+="</tr></thead><tbody>";
+    for(var r=1;r<=NR;r++){
+      h+='<tr><th class="cn">'+r+"</th>";
+      for(c=1;c<=NC;c++){
+        var k=key(c,r), raw=data[k]||"", v=valor(c,r), cls=[];
+        var esF=raw.charAt(0)==="=";
+        var txt=showF&&raw?raw:mostrar(v,c,r);
+        if(!showF){ if(v.t==="n") cls.push("num"); else if(v.t==="e") cls.push("err"); else cls.push("txt"); }
+        if(ESC[cur].hd.indexOf(r)>-1&&!esF) cls.push("hd");
+        if(esF) cls.push("fml");
+        if(c===sel.c&&r===sel.r) cls.push("sel");
+        for(var i=0;i<refs.length;i++){ var q=refs[i]; if(c>=q.c1&&c<=q.c2&&r>=q.r1&&r<=q.r2){ cls.push(q.rango?"rng":"r"+(i%4)); break; } }
+        h+='<td data-c="'+c+'" data-r="'+r+'" class="'+cls.join(" ")+'">'+esc(txt)+"</td>";
+      }
+      h+="</tr>";
+    }
+    tbl.innerHTML=h+"</tbody>";
+    tbl.classList.toggle("showf",showF);
+    nb.textContent=key(sel.c,sel.r);
+    if(document.activeElement!==fin) fin.value=data[key(sel.c,sel.r)]||"";
+  }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function mensaje(txt,tipo){ est.className="estado"+(tipo?" "+tipo:""); est.innerHTML=txt||"Seleccioná una celda y escribí en la barra de fórmulas."; }
+
+  function confirmar(){
+    var v=fin.value.trim();
+    if(v.charAt(0)==="="){
+      v="="+v.slice(1).toUpperCase();
+      try{ Motor.evaluar(v.slice(1),function(){return {t:"b"};}); }
+      catch(e){ if(e&&e.sintaxis){ mensaje("<b>Excel no aceptaría esta fórmula.</b> "+e.sintaxis,"mal"); return false; } }
+    }
+    if(v==="") delete data[key(sel.c,sel.r)]; else data[key(sel.c,sel.r)]=v;
+    return true;
+  }
+  function seleccionar(c,r){ sel={c:c,r:r}; fin.value=data[key(c,r)]||""; render(); }
+
+  tbl.addEventListener("click",function(e){
+    var td=e.target.closest("td"); if(!td) return;
+    seleccionar(+td.dataset.c,+td.dataset.r);
+    fin.focus(); var L=fin.value.length; fin.setSelectionRange(L,L);
+  });
+  fin.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){
+      e.preventDefault();
+      if(confirmar()){ if(sel.r<NR) sel.r++; fin.value=data[key(sel.c,sel.r)]||""; render(); verificar(); }
+    } else if(e.key==="F4"){
+      e.preventDefault(); f4(fin.selectionStart);
+    } else if(e.key==="Escape"){
+      fin.value=data[key(sel.c,sel.r)]||"";
+    }
+  });
+  fin.addEventListener("keyup",function(){ lastPos=fin.selectionStart; });
+  fin.addEventListener("click",function(){ lastPos=fin.selectionStart; });
+  fin.addEventListener("input",function(){ lastPos=fin.selectionStart; });
+  function f4(pos){
+    var r=Motor.ciclarF4(fin.value,pos);
+    if(!r){ mensaje("Poné el cursor <b>sobre una dirección</b> de la fórmula (por ejemplo, sobre F2) y volvé a apretar $ · F4.","info"); return; }
+    fin.value=r.txt; fin.focus(); fin.setSelectionRange(r.pos,r.pos); lastPos=r.pos;
+  }
+  var dol=document.getElementById("dol");
+  dol.addEventListener("mousedown",function(e){ e.preventDefault(); });
+  dol.addEventListener("click",function(){ f4(document.activeElement===fin?fin.selectionStart:lastPos); });
+
+  function copiar(destinos){
+    var src=data[key(sel.c,sel.r)];
+    if(!src){ mensaje("La celda seleccionada está vacía: no hay nada para copiar. Seleccioná primero la celda que tiene la fórmula.","info"); return; }
+    destinos.forEach(function(d){ data[key(d.c,d.r)]=Motor.mover(src,d.r-sel.r,d.c-sel.c); });
+    render(); verificar(true);
+  }
+  document.getElementById("b-abajo").addEventListener("click",function(){
+    if(fin.value!==(data[key(sel.c,sel.r)]||"")&&!confirmar()) return;
+    var d=[]; for(var r=sel.r+1;r<=ESC[cur].fill.r2;r++) d.push({c:sel.c,r:r});
+    if(!d.length){ mensaje("No hay filas con datos debajo de esta celda.","info"); return; }
+    copiar(d);
+  });
+  document.getElementById("b-der").addEventListener("click",function(){
+    if(fin.value!==(data[key(sel.c,sel.r)]||"")&&!confirmar()) return;
+    var d=[]; for(var c=sel.c+1;c<=ESC[cur].fill.c2;c++) d.push({c:c,r:sel.r});
+    if(!d.length){ mensaje("No hay columnas con datos a la derecha de esta celda.","info"); return; }
+    copiar(d);
+  });
+  document.getElementById("b-bloque").addEventListener("click",function(){
+    if(fin.value!==(data[key(sel.c,sel.r)]||"")&&!confirmar()) return;
+    var d=[]; for(var r=sel.r;r<=ESC[cur].fill.r2;r++) for(var c=sel.c;c<=ESC[cur].fill.c2;c++) if(r!==sel.r||c!==sel.c) d.push({c:c,r:r});
+    copiar(d);
+  });
+  var bmf=document.getElementById("b-mf");
+  bmf.addEventListener("click",function(){ showF=!showF; bmf.classList.toggle("on",showF); bmf.textContent=showF?"Ocultar fórmulas":"Mostrar fórmulas"; render(); });
+  document.getElementById("b-reset").addEventListener("click",function(){ cargar(cur); });
+  document.querySelectorAll(".sc-tabs button").forEach(function(b){ b.addEventListener("click",function(){ cargar(b.dataset.sc); }); });
+
+  /* Verificación de cada escenario */
+  function n(k){ memo={}; pila={}; var m=k.match(/([A-Z])(\d+)/); var v=valor(Motor.colNum(m[1]),+m[2]); return v.t==="n"?v.v:null; }
+  function raw(k){ return data[k]||""; }
+  function cerca(a,b){ return a!==null&&Math.abs(a-b)<0.005; }
+  function verificar(trasCopiar){
+    var r;
+    if(cur==="s1"){
+      var filasOk=true, tipeada=null;
+      for(var i=2;i<=6;i++){ if(!cerca(n("D"+i),n("B"+i)*n("C"+i))) filasOk=false; else if(raw("D"+i).charAt(0)!=="=") tipeada="D"+i; }
+      if(tipeada) r=["<b>"+tipeada+" tiene un número escrito, no una fórmula.</b> El resultado es correcto, pero si cambia la cantidad no se va a actualizar.","mal"];
+      else if(filasOk&&raw("D7").charAt(0)==="="&&cerca(n("D7"),222450)) r=["<b>✓ Escenario resuelto.</b> Activá Mostrar fórmulas: cada fila multiplica sus propias celdas, porque la referencia es relativa. Seguí con el escenario 2.","bien"];
+      else if(filasOk) r=["<b>✓ Los subtotales están bien.</b> Falta el total en D7, con la función SUMA.","info"];
+      else if(raw("D2").charAt(0)==="="&&trasCopiar) r=["Algún subtotal no coincide con cantidad × costo. Seleccioná la celda y mirá en la barra a qué celdas apunta.","mal"];
+    }
+    if(cur==="s2"){
+      var ok=true, okT=true, alic=n("F2");
+      for(var j=2;j<=6;j++){ if(!cerca(n("C"+j),n("B"+j)*alic)) ok=false; if(!cerca(n("D"+j),n("B"+j)+n("C"+j))) okT=false; }
+      var absoluta=/\$F\$2/.test(raw("C2"));
+      if(/F3/.test(raw("C3"))&&!absoluta) r=["<b>Ahí está el error.</b> C3 dice <code>"+esc(raw("C3"))+"</code>: la alícuota se movió a F3, que está vacía, y por eso da cero. Corregí C2 con <b>$ · F4</b> y volvé a copiar.","mal"];
+      else if(ok&&okT&&absoluta&&raw("C6").charAt(0)==="=") r=["<b>✓ Escenario resuelto.</b> Ahora probá cambiar F2 a <code>10,5%</code>: toda la columna de IVA y la de totales cambian de una vez.","bien"];
+      else if(ok&&absoluta) r=["<b>✓ El IVA está bien en todas las filas.</b> Falta la columna Total en D.","info"];
+      else if(ok&&!absoluta&&raw("C2").charAt(0)==="=") r=["Los valores están bien, pero revisá cómo lo resolviste: ¿la fórmula de C2 usa <code>$F$2</code>?","info"];
+    }
+    if(cur==="s3"){
+      var todo=true, vacio=false;
+      for(var rr=3;rr<=7;rr++) for(var cc=2;cc<=4;cc++){ var kk=Motor.colStr(cc)+rr; if(!raw(kk)) vacio=true; if(!cerca(n(kk),n("A"+rr)*n(Motor.colStr(cc)+"2"))) todo=false; }
+      var f=raw("B3");
+      if(todo&&!vacio) r=["<b>✓ Escenario resuelto.</b> Una sola fórmula llenó las quince celdas. Seleccioná D7: apunta a <b>A7</b> (su distancia) y a <b>D2</b> (su tarifa).","bien"];
+      else if(!vacio&&/^=\$A\$3\*\$B\$2$/.test(f)) r=["<b>Todas las celdas dan lo mismo</b>: con los dos $ en las dos direcciones, nada se mueve. Cada fila tiene que leer su propia distancia y cada columna su propia tarifa.","mal"];
+      else if(!vacio&&/^=A3\*B2$/.test(f)) r=["<b>Los números no tienen sentido.</b> Seleccioná B4 y mirá: multiplica A4 por <b>B3</b>, que no es una tarifa sino otro resultado. Sin $, todo se mueve.","mal"];
+      else if(!vacio&&trasCopiar) r=["Todavía hay celdas que no dan distancia × tarifa. Seleccioná una de abajo a la derecha y mirá adónde apuntan sus bordes de color.","mal"];
+    }
+    if(r) mensaje(r[0],r[1]);
+    else if(trasCopiar===undefined) mensaje("","");
+  }
+
+  cargar("s1");
+  mensaje("","");
+})();
+</script>
+</body>
+</html>
